@@ -29,13 +29,13 @@ public class MixinEntity {
         yo = -yo;
     *///?}
         if (FreelookHandler.INSTANCE.freelookToggled && this instanceof CameraStateTracker tracker) {
-            tracker.freelook$setPitch(
+            if (FreelookConfig.Pitch.enabled) tracker.freelook$setPitch(
                     FreelookHandler.calculateCameraRotation(
                             tracker.freelook$getPitch(), yo, FreelookConfig.Pitch.invert, FreelookConfig.Pitch.lock
                     )
             );
 
-            tracker.freelook$setYaw(
+            if (FreelookConfig.Yaw.enabled) tracker.freelook$setYaw(
                     FreelookHandler.calculateCameraRotation(
                             tracker.freelook$getYaw(), xo, FreelookConfig.Yaw.invert, false
                     )
