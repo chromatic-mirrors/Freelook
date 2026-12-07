@@ -22,14 +22,10 @@ public class FreelookHandler {
     int lastPerspective = 0;
     private long pressStartTime = 0;
     private boolean keyDown = false;
-    private boolean wasKeyDown = false;
     final EasingProgressTimer timer = new EasingProgressTimer(650L);
 
     public void tick(Minecraft minecraft) {
-        boolean pressed = keyDown && !wasKeyDown;
-        wasKeyDown = keyDown;
-
-        if (!FreelookConfig.enabled || !enabledServer || HypixelUtils.isHypixel()) {
+        if (!isActive()) {
             stop();
             return;
         }
@@ -37,17 +33,20 @@ public class FreelookHandler {
         handlePerspectiveChange();
 
         switch (FreelookConfig.pressMode) {
+            case 0 -> applyHold(keyDown);
             case 1 -> handlePressAndHold(keyDown);
-            case 2 -> {
-                if (pressed) toggle();
-            }
-            case 0 -> {
-                if (keyDown) {
-                    start();
-                } else {
-                    stop();
-                }
-            }
+        }
+    }
+
+    private boolean isActive() {
+        return FreelookConfig.enabled && enabledServer && !HypixelUtils.isHypixel();
+    }
+
+    private void applyHold(boolean down) {
+        if (down) {
+            start();
+        } else {
+            stop();
         }
     }
 
@@ -67,7 +66,20 @@ public class FreelookHandler {
     }
 
     public void setKeyDown(boolean down) {
+        boolean pressed = down && !keyDown;
         keyDown = down;
+
+        if (!isActive()) return;
+
+        handlePerspectiveChange();
+
+        switch (FreelookConfig.pressMode) {
+            case 0 -> applyHold(down);
+            case 1 -> handlePressAndHold(down);
+            case 2 -> {
+                if (pressed) toggle();
+            }
+        }
     }
 
     public void handlePressAndHold(boolean pressed) {
