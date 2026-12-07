@@ -1,6 +1,7 @@
 package org.codeberg.chromatic.freelook.mixin;
 
-import org.codeberg.chromatic.freelook.handler.CameraCycleHandler;
+import org.codeberg.chromatic.freelook.handler.FreelookHandler;
+import org.codeberg.chromatic.freelook.option.FreelookConfig;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 //? if >1.8.9
 import net.minecraft.client.CameraType;
@@ -35,7 +36,9 @@ public class MixinMinecraft {
     )
     private boolean overrideCameraCycle(Options instance, int perspective) {
     *///?}
-        return CameraCycleHandler.shouldOverrideCameraCycle();
+        if (!FreelookHandler.INSTANCE.freelookToggled) return true;
+        if (FreelookConfig.onCycleChange % 2 == 1) FreelookHandler.INSTANCE.stop();
+        return FreelookConfig.onCycleChange < 2;
     }
 
 }

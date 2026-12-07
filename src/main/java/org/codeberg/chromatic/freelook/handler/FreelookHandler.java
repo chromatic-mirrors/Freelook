@@ -133,7 +133,6 @@ public class FreelookHandler {
         if (!freelookToggled) return;
 
         freelookToggled = false;
-        CameraCycleHandler.hasCycledFreelook = false;
         CameraController.restore(lastPerspective);
         timer.stop();
     }
