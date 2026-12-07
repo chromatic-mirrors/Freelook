@@ -66,9 +66,6 @@ public class FreelookConfig extends Config {
             title = "Pitch"
     )
     public static class Pitch {
-        @Include
-        public static boolean enabled = true;
-
         @Switch(
                 title = "Invert"
         )
@@ -84,9 +81,6 @@ public class FreelookConfig extends Config {
             title = "Yaw"
     )
     public static class Yaw {
-        @Include
-        public static boolean enabled = true;
-
         @Switch(
                 title = "Invert"
         )
@@ -97,11 +91,6 @@ public class FreelookConfig extends Config {
 
     private FreelookConfig() {
         super("freelook.json", "Freelook", Category.QOL);
-
-        addDependency("Pitch.invert", "Pitch.enabled");
-        addDependency("Pitch.lock", "Pitch.enabled");
-
-        addDependency("Yaw.invert", "Yaw.enabled");
 
         addDependency("holdThreshold", "pressMode", () -> pressMode != 1 ? Property.Display.DISABLED : Property.Display.SHOWN);
     }
