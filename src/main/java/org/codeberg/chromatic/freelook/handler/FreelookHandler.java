@@ -22,7 +22,7 @@ public class FreelookHandler {
     int lastPerspective = 0;
     private long pressStartTime = 0;
     private boolean keyDown = false;
-    final EasingProgressTimer timer = new EasingProgressTimer(650L);
+    final EasingProgressTimer timer = new EasingProgressTimer();
 
     public void tick(Minecraft minecraft) {
         if (!isActive()) {
@@ -153,7 +153,7 @@ public class FreelookHandler {
         if (!useCinematicCamera()) return vanilla;
 
         double scaled = vanilla * 100.0 / FreelookConfig.cinematicCamera;
-        return Math.max(vanilla, Math.min(1.0, scaled));
+        return Math.clamp(scaled, vanilla, 1.0);
     }
 
     //? if 1.8.9 {
