@@ -58,4 +58,4 @@ public class Example implements ModInitializer {
 
 ---
 
-###### Code licensed under LGPL 3.0.
+###### Code licensed under AGPL 3.0.

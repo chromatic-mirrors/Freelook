@@ -17,7 +17,7 @@
         "Zircta",
         "Paradox-77"
     ],
-    "license": "LGPL-3.0",
+    "license": "AGPL-3.0-only",
     "icon": "assets/freelook/logo.png",
     "environment": "client",
     "entrypoints": {
