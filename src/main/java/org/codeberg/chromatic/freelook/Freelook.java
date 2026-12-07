@@ -1,5 +1,7 @@
 package org.codeberg.chromatic.freelook;
 
+//~ if >=26 'playS2C' -> 'clientboundPlay', 'playC2S' -> 'serverboundPlay', 'displayClientMessage' -> 'sendSystemMessage', 'C2SPlayChannelEvents' -> 'ServerboundPlayChannelEvents' as _
+
 import net.fabricmc.api.ClientModInitializer;
 //? if >1.8.9 {
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;

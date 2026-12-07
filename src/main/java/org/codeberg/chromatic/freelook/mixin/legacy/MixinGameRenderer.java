@@ -1,7 +1,7 @@
+/*!stonecutter-disabled
 package org.codeberg.chromatic.freelook.mixin.legacy;
 
-//? if 1.8.9 {
-/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.world.entity.Entity;
 import org.codeberg.chromatic.freelook.handler.FreelookHandler;
@@ -100,4 +100,4 @@ public abstract class MixinGameRenderer {
     }
 
 }
-*///?}
+*/

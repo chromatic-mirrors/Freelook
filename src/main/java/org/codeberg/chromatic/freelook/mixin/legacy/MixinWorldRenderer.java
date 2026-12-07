@@ -1,7 +1,7 @@
+/*!stonecutter-disabled
 package org.codeberg.chromatic.freelook.mixin.legacy;
 
-//? if 1.8.9 {
-/*import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.world.entity.Entity;
 import org.codeberg.chromatic.freelook.handler.FreelookHandler;
 import org.objectweb.asm.Opcodes;
@@ -61,4 +61,4 @@ public abstract class MixinWorldRenderer {
     }
 
 }
-*///?}
+*/

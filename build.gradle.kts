@@ -2,91 +2,62 @@ import net.ornithemc.ploceus.api.PloceusGradleExtensionApi
 
 plugins {
     id("dev.kikugie.loom-back-compat")
-    id("net.fabricmc.fabric-loom-remap") version "1.17-SNAPSHOT" apply false
-    id("ploceus") version "1.17.4" apply false
-    id("me.modmuss50.mod-publish-plugin") version "2.0.0"
+    id("me.modmuss50.mod-publish-plugin")
+    id("ploceus") apply false
 }
 
-val isOrnithe = sc.current.version == "1.8.9"
-val ploceus = if (isOrnithe) {
-    pluginManager.apply("net.fabricmc.fabric-loom-remap")
-    pluginManager.apply("ploceus")
+val loader = sc.current.project.substringAfterLast('-')
+val ornithe = loader == "ornithe"
+if (ornithe) pluginManager.apply("ploceus")
+val otherMixins = if (ornithe) "modern" else "legacy"
 
-    configurations.configureEach {
-        exclude(group = "org.lwjgl.lwjgl")
-    }
+version = "${sc.properties["mod.version"]}+${sc.current.version}"
+base.archivesName = "${sc.properties["mod.id"]}-$loader"
 
-    extensions.getByType<PloceusGradleExtensionApi>().apply {
-        setIntermediaryGeneration(2)
-    }
-} else {
-    null
+stonecutter {
+    files.disable(true, "org/codeberg/chromatic/freelook/mixin/$otherMixins/")
 }
-val loader = if (isOrnithe) "ornithe" else "fabric"
 
-version = "${property("mod.version")}+mc${sc.current.version}"
-base.archivesName = property("mod.id") as String
+val requiredJava = if (ornithe || sc.current.parsed >= "26.1") JavaVersion.VERSION_25 else JavaVersion.VERSION_21
 
-val requiredJava: JavaVersion = when {
-    sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
-    sc.current.parsed >= "1.20.5" -> JavaVersion.VERSION_21
-    sc.current.parsed >= "1.18" -> JavaVersion.VERSION_17
-    sc.current.parsed >= "1.17" -> JavaVersion.VERSION_16
-    else -> JavaVersion.VERSION_25
-}
+val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
+    ?.asList().orEmpty().map { it.toString() }
 
 repositories {
+    @Suppress("UnstableApiUsage")
     fun strictMaven(url: String, alias: String, vararg groups: String) = exclusiveContent {
         forRepository { maven(url) { name = alias } }
-        filter { groups.forEach(::includeGroup) }
+        filter { groups.forEach(::includeGroupAndSubgroups) }
     }
+
     strictMaven("https://www.cursemaven.com", "CurseForge", "curse.maven")
     strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
-    strictMaven("https://maven.terraformersmc.com/releases", "Terraformers", "com.terraformersmc")
-
-    maven(url = "https://central.sonatype.com/repository/maven-snapshots/") {
-        name = "central-snapshots"
-        mavenContent { snapshotsOnly() }
-    }
-    mavenCentral()
-
-    maven("https://maven.ornithemc.net/releases")
-    maven("https://maven.cloverclient.com/releases") {
-        content { includeGroup("pl.tomgirl") }
-    }
-    maven("https://repo.polyfrost.org/releases")
-    maven("https://repo.polyfrost.org/snapshots")
-    maven("https://maven.fabricmc.net/releases")
-    maven("https://redirector.kotlinlang.org/maven/compose-dev")
-    google()
+    strictMaven("https://repo.polyfrost.org/releases", "Polyfrost", "org.polyfrost", "net.hypixel", "com.github.bawnorton")
+    strictMaven("https://maven.google.com", "Google", "androidx")
+    strictMaven("https://maven.terraformersmc.com/releases", "TerraformersMC", "com.terraformersmc")
+    strictMaven("https://maven.cloverclient.com/releases", "Clover", "pl.tomgirl")
 }
 
 dependencies {
     minecraft("com.mojang:minecraft:${sc.current.version}")
-    if (isOrnithe) {
-        mappings(ploceus!!.layeredMappings {
-            mappings("net.ornithemc:feather-gen2:${sc.current.version}+build.${sc.properties["deps.feather_build"] as String}:v2") {
+    modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
+    val oneConfigMc = sc.properties.getOrNull("deps.oneconfig_mc") ?: sc.current.version
+    modImplementation("org.polyfrost.oneconfig:$oneConfigMc-$loader:${sc.properties["deps.oneconfig"]}")
+
+    if (ornithe) {
+        val ploceus = project.the<PloceusGradleExtensionApi>()
+        @Suppress("UnstableApiUsage")
+        val feather = ploceus.layeredMappings {
+            mappings("net.ornithemc:feather-gen2:${sc.current.version}+build.${sc.properties["deps.feather"]}:v2") {
                 containsUnpick()
             }
             mappings(rootProject.file("mappings/feather-overrides.tiny"))
-        })
+        }
+        mappings(feather)
+        ploceus.dependOsl(sc.properties["deps.osl"])
     } else {
         loomx.applyMojangMappings()
-    }
-
-    fun ocfg(vararg modules: String) {
-        for (it in modules) modImplementation("org.polyfrost.oneconfig:${it}:${property("deps.oneconfig") as String}")
-    }
-
-    modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
-
-    ocfg("${sc.current.version}-$loader", "commands", "config", "config-impl", "events", "internal", "ui", "utils", "hud")
-
-    if (isOrnithe) {
-        modImplementation("net.ornithemc.osl-gen2:core:${sc.properties["deps.osl_core"] as String}")
-        modImplementation("net.ornithemc.osl-gen2:networking:${sc.properties["deps.osl_networking"] as String}")
-    } else {
-        modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"] as String}")
+        modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
     }
 }
 
@@ -98,8 +69,10 @@ loom {
     }
 
     runConfigs.all {
+        preferGradleTask = true
+        generateRunConfig = true
+        runDirectory = rootProject.file("run")
         jvmArguments.add("-Dmixin.debug.export=true")
-        runDirectory.set(File("../../run"))
     }
 }
 
@@ -109,72 +82,78 @@ java {
     sourceCompatibility = requiredJava
 
     toolchain {
+        vendor = JvmVendorSpec.ADOPTIUM
         languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
     }
 }
 
 tasks {
     processResources {
-        fun MutableMap<String, String>.register(key: String, property: String) {
-            val value: String = sc.properties[property]
+        fun MutableMap<String, String>.register(key: String, value: String) {
             inputs.property(key, value)
             set(key, value)
         }
 
         val props = buildMap {
-            register("id", "mod.id")
-            register("name", "mod.name")
-            register("version", "mod.version")
-            register("minecraft", "mod.mc_compat")
+            register("id", sc.properties["mod.id"])
+            register("name", sc.properties["mod.name"])
+            register("version", sc.properties["mod.version"])
+            register("minecraft", sc.properties["mod.mc_compat"])
+            register("loader", Regex("\\d+\\.\\d+").find(sc.properties["deps.fabric_loader"])!!.value)
+            register("oneconfig", sc.properties["deps.oneconfig"])
+            register("platform_api", if (ornithe) "osl-networking" else "fabric-api")
         }
 
-        val legacy = isOrnithe
-        filesMatching("fabric.mod.json") {
-            expand(props)
-            if (legacy) filter { line -> line.replace("\"fabric-api\"", "\"osl-networking\"") }
-        }
+        filesMatching("fabric.mod.json") { expand(props) }
 
         val mixinJava = "JAVA_${requiredJava.majorVersion}"
+        val disabledMixin = "\"$otherMixins."
+        inputs.property("java", mixinJava)
         filesMatching("*.mixins.json") {
             expand("java" to mixinJava)
-            val skipped = if (legacy) "\"modern." else "\"legacy."
-            filter { line -> if (skipped in line) "" else line }
+            filter { line -> if (disabledMixin in line) "" else line }
         }
     }
 
-    register<Copy>("buildAndCollect") {
-        description = "Build & Collect"
-        group = "build"
+    withType<Jar> {
+        val name = sc.properties["mod.id"]
+        inputs.property("mod_id", name)
+        from("../../LICENSE") { rename { "$it-$name" } }
+    }
 
-        from(loomx.modJar.map { it.archiveFile }, loomx.modSourcesJar.map { it.archiveFile })
-        into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
-        dependsOn("build")
+    register<Copy>("buildAndCollect") {
+        group = "build"
+        description = "Builds mod jars and copies results to `build/libs/{mod version}/`"
+
+        inputs.property("version", sc.properties["mod.version"])
+        from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
+        into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
     }
 }
 
 publishMods {
-    file = loomx.modJar.get().archiveFile
-    changelog = project.rootProject.file("CHANGELOG.md").takeIf { it.exists() }?.readText() ?: "No changelog provided."
+    val modVersion = sc.properties["mod.version"]
 
-    val projectVersion = project.version.toString().lowercase()
+    file = loomx.modJar.flatMap { it.archiveFile }
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
+        .orElse(providers.provider<String> { error("CHANGELOG.md not found") })
+        .map { text ->
+            val section = Regex("""^## ${Regex.escape(modVersion)}\s*$(.*?)(?=^## |\z)""", setOf(RegexOption.MULTILINE, RegexOption.DOT_MATCHES_ALL))
+                .find(text) ?: error("CHANGELOG.md has no '## $modVersion' section")
+            require(section.groupValues[1].isNotBlank()) { "CHANGELOG.md '## $modVersion' section is empty" }
+            section.value.trim()
+        }
     type = when {
-        "beta" in projectVersion -> BETA
-        "alpha" in projectVersion -> ALPHA
+        "alpha" in modVersion -> ALPHA
+        "beta" in modVersion -> BETA
         else -> STABLE
     }
-
     modLoaders.add(loader)
 
-    val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
-        ?.asList().orEmpty().map { it.toString() }
-
     modrinth {
-        projectId = property("publish.modrinth").toString()
-        accessToken = property("publish.modrinth.token").toString()
-
+        projectId = sc.properties["publish.modrinth"]
+        accessToken = providers.gradleProperty("publish.modrinth.token")
         minecraftVersions.addAll(compatibleVersions)
-
-        requires("oneconfig")
-        if (!isOrnithe) requires("fabric-api")
+        requires("oneconfig", if (ornithe) "osl" else "fabric-api")
     }
 }

@@ -3,11 +3,12 @@
     "package": "org.codeberg.chromatic.freelook.mixin",
     "compatibilityLevel": "${java}",
     "client": [
+        "legacy.MixinCamera",
         "legacy.MixinEntityRenderDispatcher",
         "legacy.MixinGameRenderer",
         "legacy.MixinWorldRenderer",
+        "modern.MixinCamera",
         "modern.MixinMouseHandler",
-        "MixinCamera",
         "MixinEntity",
         "MixinLocalPlayer",
         "MixinMinecraft"
