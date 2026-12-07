@@ -10,6 +10,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import org.polyfrost.oneconfig.api.config.v1.Config;
 import org.polyfrost.oneconfig.api.config.v1.Property;
 import org.polyfrost.oneconfig.api.config.v1.annotations.*;
+import org.polyfrost.oneconfig.api.toggle.v1.ModToggle;
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindHelper;
 import org.polyfrost.oneconfig.api.ui.v1.keybind.OneConfigKeybind;
 
@@ -122,4 +123,16 @@ public class FreelookConfig extends Config {
 
         addDependency("holdThreshold", "pressMode", () -> pressMode != 1 ? Property.Display.DISABLED : Property.Display.SHOWN);
     }
+
+    public final ModToggle enabledToggle = new ModToggle() {
+        @Override
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        @Override
+        public void setEnabled(boolean value) {
+            Property.<Boolean>recast(getProperty("enabled")).set(value);
+        }
+    };
 }

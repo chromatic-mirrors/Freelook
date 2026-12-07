@@ -10,6 +10,10 @@ import net.minecraft.util.Mth;
 //? if 1.8.9
 //import net.minecraft.world.entity.Entity;
 import org.polyfrost.oneconfig.api.hypixel.v1.HypixelUtils;
+import org.polyfrost.oneconfig.api.ui.v1.ModToggles;
+
+import java.util.Locale;
+import java.util.Objects;
 
 public class FreelookHandler {
 
@@ -19,12 +23,16 @@ public class FreelookHandler {
 
     public boolean enabledServer = true;
 
+    private String shownBlockedReason = null;
+
     int lastPerspective = 0;
     private long pressStartTime = 0;
     private boolean keyDown = false;
     final EasingProgressTimer timer = new EasingProgressTimer();
 
     public void tick(Minecraft minecraft) {
+        updateModToggle();
+
         if (!isActive()) {
             stop();
             return;
@@ -39,7 +47,37 @@ public class FreelookHandler {
     }
 
     private boolean isActive() {
-        return FreelookConfig.enabled && enabledServer && !HypixelUtils.isHypixel();
+        return FreelookConfig.enabled && blockedReason() == null;
+    }
+
+    private String blockedReason() {
+        if (isHypixel()) return "Freelook is not allowed on Hypixel.";
+        if (!enabledServer) return "This server has disabled Freelook.";
+        return null;
+    }
+
+    private static boolean isHypixel() {
+        if (HypixelUtils.isHypixel()) return true;
+        //~ if >1.8.9 'player' -> 'getConnection()'
+        var source = Minecraft.getInstance().getConnection();
+        if (source == null) return false;
+        //~ if >1.8.9 'getServerBrand' -> 'serverBrand'
+        String brand = source.serverBrand();
+        if (brand == null) return false;
+        brand = brand.toLowerCase(Locale.ROOT);
+        return brand.contains("hygot") || brand.contains("hypixel");
+    }
+
+    private void updateModToggle() {
+        String reason = blockedReason();
+        if (Objects.equals(reason, shownBlockedReason)) return;
+        shownBlockedReason = reason;
+
+        if (reason == null) {
+            ModToggles.register("freelook", FreelookConfig.INSTANCE.enabledToggle);
+        } else {
+            ModToggles.registerReadOnly("freelook", () -> false, () -> reason);
+        }
     }
 
     private void applyHold(boolean down) {
