@@ -1,3 +1,15 @@
+## 3.0.0-alpha.1
+- Freelook activates on key press, not a tick later. Thanks Wyvest!
+- Activation key defaults to Z, Press Mode to Quick Press.
+- The Freelook handshake only goes to servers that register it. Thanks Zircta!
+- Dropped 1.21.4, 1.21.5, 1.21.8 and 1.21.10 support.
+- Keybinds and defaults from before 2.1.0 are no longer migrated.
+- Config split into General and Camera categories.
+- Toggle Freelook from OneConfig's mod toggles.
+  - Now it'll why it's unavailable when Hypixel or the server blocks it.
+- Hypixel also detected by server brand as a fallback.
+- Relicensed to AGPL-3.0-only.
+
 ## 2.3.5
 - Fixed kicks on more servers
 
