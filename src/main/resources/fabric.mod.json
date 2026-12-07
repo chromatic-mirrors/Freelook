@@ -9,12 +9,16 @@
     ],
     "contact": {
         "homepage": "https://modrinth.com/project/S1v2ASLQ",
-        "sources": "https://codeberg.org/chromatic/Freelook"
+        "sources": "https://codeberg.org/chromatic/Freelook",
+        "issues": "https://codeberg.org/chromatic/Freelook/issues"
     },
     "contributors": [
         "awruff",
-        "Tellinq",
         "Zircta",
+        "Tellinq",
+        "Wyvest",
+        "MicrocontrollersDev",
+        "dommies",
         "Paradox-77"
     ],
     "license": "AGPL-3.0-only",
