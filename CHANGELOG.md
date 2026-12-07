@@ -6,7 +6,7 @@
 - Keybinds and defaults from before 2.1.0 are no longer migrated.
 - Config split into General and Camera categories.
 - Toggle Freelook from OneConfig's mod toggles.
-  - Now it'll why it's unavailable when Hypixel or the server blocks it.
+  - Now it'll show why it's unavailable when Hypixel or the server blocks it.
 - Hypixel also detected by server brand as a fallback.
 - Relicensed to AGPL-3.0-only.
 

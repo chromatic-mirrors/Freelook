@@ -9,7 +9,7 @@ Allows you to rotate your camera freely around your character!
 - Camera Cycle Integration
 - Smooth Transitions
 
-### Server Opt-Opt
+### Server Opt-Out
 Some servers may consider freelook a competitive advantage. As of 2.0.0, Freelook includes a simple opt‑out protocol.
 
 #### How it works
