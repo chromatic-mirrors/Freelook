@@ -24,9 +24,7 @@ public record HandshakePayload() implements /*? if >1.8.9 {*/CustomPacketPayload
         return TYPE;
     }
     //?} else {
-    /*// OSL would put ChannelIdentifiers.from("freelook", "handshake") on the wire as "freelook|handshake".
-    // Parsing the string keeps the same "freelook:handshake" id the newer versions use.
-    public static final NamespacedIdentifier ID = ChannelRegistry.register(
+    /*public static final NamespacedIdentifier ID = ChannelRegistry.register(
             StringChannelIdentifierParser.fromString("freelook:handshake"), false, true
     );
 

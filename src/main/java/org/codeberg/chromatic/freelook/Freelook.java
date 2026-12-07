@@ -7,6 +7,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.networking.v1.ServerboundPlayChannelEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -30,9 +31,8 @@ import org.codeberg.chromatic.freelook.option.FreelookConfig;
 import org.polyfrost.oneconfig.api.event.v1.events.TickEvent;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 *///?}
-import java.util.Locale;
-
 public class Freelook implements ClientModInitializer {
 
     @Override
@@ -43,20 +43,19 @@ public class Freelook implements ClientModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(DisableModPayload.TYPE, DisableModPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(HandshakePayload.TYPE, HandshakePayload.CODEC);
 
-        ClientPlayNetworking.registerGlobalReceiver(DisableModPayload.TYPE, (payload, context) -> {
-            FreelookHandler.INSTANCE.enabledServer = false;
+        ServerboundPlayChannelEvents.REGISTER.register((listener, sender, minecraft, channels) -> {
+            if (!channels.contains(HandshakePayload.ID)) return;
+            if (!ClientPlayNetworking.registerReceiver(DisableModPayload.TYPE, (payload, context) -> {
+                FreelookHandler.INSTANCE.enabledServer = false;
 
-            Component message = Component.literal("This server has disabled Freelook.").withStyle(ChatFormatting.RED);
+                Component message = Component.literal("This server has disabled Freelook.").withStyle(ChatFormatting.RED);
 
-            context.player().sendSystemMessage(
-                    message
-                    /*? if < 26.1*/
-                    //, true
-            );
-        });
-
-        ClientPlayConnectionEvents.JOIN.register((listener, sender, minecraft) -> {
-            if (minecraft.getCurrentServer() != null && rejectsHandshake(minecraft.getCurrentServer().ip)) return;
+                context.player().sendSystemMessage(
+                        message
+                        /*? if <26*/
+                        //, true
+                );
+            })) return;
 
             sender.sendPacket(new HandshakePayload());
         });
@@ -67,26 +66,29 @@ public class Freelook implements ClientModInitializer {
         //?} else {
         /*EventManager.register(TickEvent.End.class, event -> FreelookHandler.INSTANCE.tick(Minecraft.getInstance()));
 
-        ClientPlayNetworking.registerListener(DisableModPayload.ID, DisableModPayload::new, (context, payload) -> {
+        ClientPlayNetworking.registerListener(REGISTER, (context, buffer) -> {
             context.ensureOnMainThread();
 
-            FreelookHandler.INSTANCE.enabledServer = false;
+            if (!Arrays.asList(buffer.toString(StandardCharsets.UTF_8).split("\0")).contains("freelook:handshake")) return;
+            ClientPlayNetworking.unregisterListener(DisableModPayload.ID);
+            ClientPlayNetworking.registerListener(DisableModPayload.ID, DisableModPayload::new, (disableContext, payload) -> {
+                disableContext.ensureOnMainThread();
 
-            if (context.minecraft().player == null) return;
-            context.minecraft().player.addMessage(
-                    new LiteralText("This server has disabled Freelook.").setStyle(new Style().setColor(Formatting.RED))
-            );
-        });
+                FreelookHandler.INSTANCE.enabledServer = false;
 
-        ClientConnectionEvents.LOGIN.register(context -> {
-            FreelookHandler.INSTANCE.enabledServer = true;
-
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.getCurrentServerEntry() != null && rejectsHandshake(minecraft.getCurrentServerEntry().ip)) return;
+                if (disableContext.minecraft().player == null) return;
+                disableContext.minecraft().player.addMessage(
+                        new LiteralText("This server has disabled Freelook.").setStyle(new Style().setColor(Formatting.RED))
+                );
+            });
 
             ClientPlayNetworking.sendNoCheck(REGISTER, "freelook:disable".getBytes(StandardCharsets.UTF_8));
             ClientPlayNetworking.sendNoCheck(HandshakePayload.ID, new HandshakePayload());
         });
+
+        ClientConnectionEvents.LOGIN.register(context -> FreelookHandler.INSTANCE.enabledServer = true);
+
+        ClientConnectionEvents.DISCONNECT.register(context -> ClientPlayNetworking.unregisterListener(DisableModPayload.ID));
         *///?}
 
         FreelookConfig.INSTANCE.preload();
@@ -94,22 +96,9 @@ public class Freelook implements ClientModInitializer {
         FreelookConfig.INSTANCE.migrateDefaults();
     }
 
-    // These servers can kick clients that send the freelook handshake.
-    private static boolean rejectsHandshake(String address) {
-        String host = address.toLowerCase(Locale.ROOT);
-        int port = host.lastIndexOf(':');
-        if (port != -1) host = host.substring(0, port);
-        if (host.endsWith(".")) host = host.substring(0, host.length() - 1);
-
-        for (String domain : new String[]{"shotbow.com", "shotbow.net", "cavepvp.com", "elevatemc.com", "pvprivals.net", "mc.lampnetwork.xyz"}) {
-            if (host.equals(domain) || host.endsWith("." + domain)) return true;
-        }
-        return false;
-    }
-
     //? if 1.8.9 {
     /*private static final NamespacedIdentifier REGISTER = ChannelRegistry.register(
-            StringChannelIdentifierParser.fromString("REGISTER"), false, true
+            StringChannelIdentifierParser.fromString("REGISTER"), true, true
     );
     *///?}
 }

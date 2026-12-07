@@ -24,9 +24,7 @@ public record DisableModPayload() implements /*? if >1.8.9 {*/CustomPacketPayloa
         return TYPE;
     }
     //?} else {
-    /*// OSL would put ChannelIdentifiers.from("freelook", "disable") on the wire as "freelook|disable".
-    // Parsing the string keeps the same "freelook:disable" id the newer versions use.
-    public static final NamespacedIdentifier ID = ChannelRegistry.register(
+    /*public static final NamespacedIdentifier ID = ChannelRegistry.register(
             StringChannelIdentifierParser.fromString("freelook:disable"), true, false
     );
 
