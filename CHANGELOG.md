@@ -1,4 +1,4 @@
-## Unreleased
+## 3.0.0
 - Freelook activates on key press, not a tick later. Thanks Wyvest!
 - Activation key defaults to Z, Press Mode to Quick Press.
 - The Freelook handshake only goes to servers that register it. Thanks Zircta!
