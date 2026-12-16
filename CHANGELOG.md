@@ -2,6 +2,7 @@
 - Freelook activates on key press, not a tick later. Thanks Wyvest!
 - Activation key defaults to Z, Press Mode to Quick Press.
 - The Freelook handshake only goes to servers that register it. Thanks Zircta!
+- Now supports 26.4.
 - Dropped 1.21.4, 1.21.5, 1.21.8 and 1.21.10 support.
 - Keybinds and defaults from before 2.1.0 are no longer migrated.
 - Config split into General and Camera categories.

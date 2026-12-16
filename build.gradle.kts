@@ -30,12 +30,16 @@ repositories {
         filter { groups.forEach(::includeGroupAndSubgroups) }
     }
 
-    strictMaven("https://www.cursemaven.com", "CurseForge", "curse.maven")
     strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
     strictMaven("https://repo.polyfrost.org/releases", "Polyfrost", "org.polyfrost", "net.hypixel", "com.github.bawnorton")
     strictMaven("https://maven.google.com", "Google", "androidx")
     strictMaven("https://maven.terraformersmc.com/releases", "TerraformersMC", "com.terraformersmc")
     strictMaven("https://maven.cloverclient.com/releases", "Clover", "pl.tomgirl")
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+        name = "Sonatype Snapshots"
+        mavenContent { snapshotsOnly() }
+        content { includeGroup("net.kyori") }
+    }
 }
 
 dependencies {
