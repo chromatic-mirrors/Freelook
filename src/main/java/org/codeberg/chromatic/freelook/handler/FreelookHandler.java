@@ -5,7 +5,7 @@ import org.codeberg.chromatic.freelook.util.CameraController;
 import org.codeberg.chromatic.freelook.util.CameraStateTracker;
 import net.minecraft.client.Minecraft;
 //? if 1.8.9
-//import net.minecraft.world.entity.Entity;
+//import net.minecraft.entity.Entity;
 import org.polyfrost.oneconfig.api.hypixel.v1.HypixelUtils;
 import org.polyfrost.oneconfig.api.ui.v1.ModToggles;
 

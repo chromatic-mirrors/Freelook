@@ -51,7 +51,6 @@ dependencies {
             mappings("net.ornithemc:feather-gen2:${sc.current.version}+build.${sc.properties["deps.feather"]}:v2") {
                 containsUnpick()
             }
-            mappings(rootProject.file("mappings/feather-overrides.tiny"))
         }
         mappings(feather)
         ploceus.dependOsl(sc.properties["deps.osl"])

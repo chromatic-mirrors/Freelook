@@ -1,10 +1,12 @@
 package org.codeberg.chromatic.freelook.mixin;
 
+//~ if >1.8.9 'entity.living.player.LocalClientPlayerEntity' -> 'player.LocalPlayer'
 import net.minecraft.client.player.LocalPlayer;
 import org.codeberg.chromatic.freelook.util.CameraStateTracker;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
+//~ if >1.8.9 'LocalClientPlayerEntity' -> 'LocalPlayer'
 @Mixin(LocalPlayer.class)
 public class MixinLocalPlayer implements CameraStateTracker {
 

@@ -1,63 +1,64 @@
 /*!stonecutter-disabled
 package org.codeberg.chromatic.freelook.mixin.legacy;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.entity.Entity;
 import org.codeberg.chromatic.freelook.handler.FreelookHandler;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(WorldRenderer.class)
 public abstract class MixinWorldRenderer {
 
-    @Redirect(
+    @WrapOperation(
             method = {"setupRender", "getLookVector"},
             at = @At(
                     value = "FIELD",
-                    target = "Lnet/minecraft/world/entity/Entity;yaw:F",
+                    target = "Lnet/minecraft/entity/Entity;yaw:F",
                     opcode = Opcodes.GETFIELD
             )
     )
-    private float modifyYaw(Entity entity) {
-        return FreelookHandler.INSTANCE.cameraYaw(entity, entity.yaw);
+    private float modifyYaw(Entity entity, Operation<Float> original) {
+        return FreelookHandler.INSTANCE.cameraYaw(entity, original.call(entity));
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "getLookVector",
             at = @At(
                     value = "FIELD",
-                    target = "Lnet/minecraft/world/entity/Entity;lastYaw:F",
+                    target = "Lnet/minecraft/entity/Entity;lastYaw:F",
                     opcode = Opcodes.GETFIELD
             )
     )
-    private float modifyLastYaw(Entity entity) {
-        return FreelookHandler.INSTANCE.cameraYaw(entity, entity.lastYaw);
+    private float modifyLastYaw(Entity entity, Operation<Float> original) {
+        return FreelookHandler.INSTANCE.cameraYaw(entity, original.call(entity));
     }
 
-    @Redirect(
+    @WrapOperation(
             method = {"setupRender", "getLookVector"},
             at = @At(
                     value = "FIELD",
-                    target = "Lnet/minecraft/world/entity/Entity;pitch:F",
+                    target = "Lnet/minecraft/entity/Entity;pitch:F",
                     opcode = Opcodes.GETFIELD
             )
     )
-    private float modifyPitch(Entity entity) {
-        return FreelookHandler.INSTANCE.cameraPitch(entity, entity.pitch);
+    private float modifyPitch(Entity entity, Operation<Float> original) {
+        return FreelookHandler.INSTANCE.cameraPitch(entity, original.call(entity));
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "getLookVector",
             at = @At(
                     value = "FIELD",
-                    target = "Lnet/minecraft/world/entity/Entity;lastPitch:F",
+                    target = "Lnet/minecraft/entity/Entity;lastPitch:F",
                     opcode = Opcodes.GETFIELD
             )
     )
-    private float modifyLastPitch(Entity entity) {
-        return FreelookHandler.INSTANCE.cameraPitch(entity, entity.lastPitch);
+    private float modifyLastPitch(Entity entity, Operation<Float> original) {
+        return FreelookHandler.INSTANCE.cameraPitch(entity, original.call(entity));
     }
 
 }

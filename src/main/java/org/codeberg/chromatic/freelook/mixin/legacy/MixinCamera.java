@@ -1,18 +1,19 @@
 /*!stonecutter-disabled
 package org.codeberg.chromatic.freelook.mixin.legacy;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.render.Camera;
 import net.minecraft.entity.living.player.PlayerEntity;
 import org.codeberg.chromatic.freelook.handler.FreelookHandler;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(Camera.class)
 public abstract class MixinCamera {
 
-    @Redirect(
+    @WrapOperation(
             method = "setup",
             at = @At(
                     value = "FIELD",
@@ -20,11 +21,11 @@ public abstract class MixinCamera {
                     opcode = Opcodes.GETFIELD
             )
     )
-    private static float modifyPitch(PlayerEntity player) {
-        return FreelookHandler.INSTANCE.cameraPitch(player, player.pitch);
+    private static float modifyPitch(PlayerEntity entity, Operation<Float> original) {
+        return FreelookHandler.INSTANCE.cameraPitch(entity, original.call(entity));
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "setup",
             at = @At(
                     value = "FIELD",
@@ -32,8 +33,8 @@ public abstract class MixinCamera {
                     opcode = Opcodes.GETFIELD
             )
     )
-    private static float modifyYaw(PlayerEntity player) {
-        return FreelookHandler.INSTANCE.cameraYaw(player, player.yaw);
+    private static float modifyYaw(PlayerEntity entity, Operation<Float> original) {
+        return FreelookHandler.INSTANCE.cameraYaw(entity, original.call(entity));
     }
 
 }

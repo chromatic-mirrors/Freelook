@@ -3,6 +3,7 @@ package org.codeberg.chromatic.freelook.mixin;
 import org.codeberg.chromatic.freelook.handler.FreelookHandler;
 import org.codeberg.chromatic.freelook.option.FreelookConfig;
 import org.codeberg.chromatic.freelook.util.CameraStateTracker;
+//~ if >1.8.9 'minecraft.entity' -> 'minecraft.world.entity'
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

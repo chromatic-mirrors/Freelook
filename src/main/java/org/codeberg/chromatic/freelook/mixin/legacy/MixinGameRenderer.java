@@ -2,64 +2,55 @@
 package org.codeberg.chromatic.freelook.mixin.legacy;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.render.GameRenderer;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.entity.Entity;
 import org.codeberg.chromatic.freelook.handler.FreelookHandler;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(GameRenderer.class)
 public abstract class MixinGameRenderer {
 
-    @Redirect(
+    @WrapOperation(
             method = "transformCamera",
-            at = @At(
-                    value = "FIELD",
-                    target = "Lnet/minecraft/world/entity/Entity;yaw:F",
-                    opcode = Opcodes.GETFIELD
-            )
+            at = {
+                    @At(
+                            value = "FIELD",
+                            target = "Lnet/minecraft/entity/Entity;yaw:F",
+                            opcode = Opcodes.GETFIELD
+                    ),
+                    @At(
+                            value = "FIELD",
+                            target = "Lnet/minecraft/entity/Entity;lastYaw:F",
+                            opcode = Opcodes.GETFIELD
+                    )
+            }
     )
-    private float modifyYaw(Entity entity) {
-        return FreelookHandler.INSTANCE.cameraYaw(entity, entity.yaw);
+    private float modifyYaw(Entity entity, Operation<Float> original) {
+        return FreelookHandler.INSTANCE.cameraYaw(entity, original.call(entity));
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "transformCamera",
-            at = @At(
-                    value = "FIELD",
-                    target = "Lnet/minecraft/world/entity/Entity;lastYaw:F",
-                    opcode = Opcodes.GETFIELD
-            )
+            at = {
+                    @At(
+                            value = "FIELD",
+                            target = "Lnet/minecraft/entity/Entity;pitch:F",
+                            opcode = Opcodes.GETFIELD
+                    ),
+                    @At(
+                            value = "FIELD",
+                            target = "Lnet/minecraft/entity/Entity;lastPitch:F",
+                            opcode = Opcodes.GETFIELD
+                    )
+            }
     )
-    private float modifyLastYaw(Entity entity) {
-        return FreelookHandler.INSTANCE.cameraYaw(entity, entity.lastYaw);
-    }
-
-    @Redirect(
-            method = "transformCamera",
-            at = @At(
-                    value = "FIELD",
-                    target = "Lnet/minecraft/world/entity/Entity;pitch:F",
-                    opcode = Opcodes.GETFIELD
-            )
-    )
-    private float modifyPitch(Entity entity) {
-        return FreelookHandler.INSTANCE.cameraPitch(entity, entity.pitch);
-    }
-
-    @Redirect(
-            method = "transformCamera",
-            at = @At(
-                    value = "FIELD",
-                    target = "Lnet/minecraft/world/entity/Entity;lastPitch:F",
-                    opcode = Opcodes.GETFIELD
-            )
-    )
-    private float modifyLastPitch(Entity entity) {
-        return FreelookHandler.INSTANCE.cameraPitch(entity, entity.lastPitch);
+    private float modifyPitch(Entity entity, Operation<Float> original) {
+        return FreelookHandler.INSTANCE.cameraPitch(entity, original.call(entity));
     }
 
     @ModifyArg(
@@ -79,7 +70,7 @@ public abstract class MixinGameRenderer {
             method = {"render(FJ)V", "tick"},
             at = @At(
                     value = "FIELD",
-                    target = "Lnet/minecraft/client/Options;smoothCamera:Z",
+                    target = "Lnet/minecraft/client/options/GameOptions;smoothCamera:Z",
                     opcode = Opcodes.GETFIELD
             )
     )
