@@ -3,10 +3,7 @@ package org.codeberg.chromatic.freelook.handler;
 import org.codeberg.chromatic.freelook.option.FreelookConfig;
 import org.codeberg.chromatic.freelook.util.CameraController;
 import org.codeberg.chromatic.freelook.util.CameraStateTracker;
-import org.codeberg.chromatic.freelook.util.EasingProgressTimer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.Mth;
 //? if 1.8.9
 //import net.minecraft.world.entity.Entity;
 import org.polyfrost.oneconfig.api.hypixel.v1.HypixelUtils;
@@ -28,7 +25,7 @@ public class FreelookHandler {
     int lastPerspective = 0;
     private long pressStartTime = 0;
     private boolean keyDown = false;
-    final EasingProgressTimer timer = new EasingProgressTimer();
+    private long smoothStartTime = 0;
 
     public void tick(Minecraft minecraft) {
         updateModToggle();
@@ -39,11 +36,7 @@ public class FreelookHandler {
         }
 
         handlePerspectiveChange();
-
-        switch (FreelookConfig.pressMode) {
-            case 0 -> applyHold(keyDown);
-            case 1 -> handlePressAndHold(keyDown);
-        }
+        applyMode(keyDown, false);
     }
 
     private boolean isActive() {
@@ -80,14 +73,6 @@ public class FreelookHandler {
         }
     }
 
-    private void applyHold(boolean down) {
-        if (down) {
-            start();
-        } else {
-            stop();
-        }
-    }
-
     private void handlePerspectiveChange() {
         int perspective = CameraController.get();
         if (!freelookToggled || perspective == CameraController.activePerspective) return;
@@ -110,9 +95,15 @@ public class FreelookHandler {
         if (!isActive()) return;
 
         handlePerspectiveChange();
+        applyMode(down, pressed);
+    }
 
+    private void applyMode(boolean down, boolean pressed) {
         switch (FreelookConfig.pressMode) {
-            case 0 -> applyHold(down);
+            case 0 -> {
+                if (down) start();
+                else stop();
+            }
             case 1 -> handlePressAndHold(down);
             case 2 -> {
                 if (pressed) toggle();
@@ -143,16 +134,16 @@ public class FreelookHandler {
     }
 
     public void start() {
-        LocalPlayer player = Minecraft.getInstance().player;
+        var player = Minecraft.getInstance().player;
         if (player == null) return;
 
         if (freelookToggled) return;
 
         lastPerspective = CameraController.get();
 
-        CameraController.set(FreelookConfig.perspectiveType);
+        CameraController.restore(FreelookConfig.perspectiveType);
 
-        timer.start();
+        smoothStartTime = System.currentTimeMillis();
 
         if (player instanceof CameraStateTracker tracker) {
             //? if >1.8.9 {
@@ -172,15 +163,14 @@ public class FreelookHandler {
 
         freelookToggled = false;
         CameraController.restore(lastPerspective);
-        timer.stop();
     }
 
     public float applySmoothScale(float z) {
-        if (!freelookToggled || timer.isComplete() || !FreelookConfig.smoothCamera) return z;
+        long elapsed = System.currentTimeMillis() - smoothStartTime;
+        if (!freelookToggled || !FreelookConfig.smoothCamera || elapsed >= 650) return z;
 
-        float transitionProgress = timer.getProgress();
-        float scale = 0.125f + transitionProgress * (1.0f - 0.125f);
-        return z * scale;
+        float progress = (float) (1.0 - Math.pow(2.0, -10.0 * elapsed / 650));
+        return z * (0.125f + progress * 0.875f);
     }
 
     public boolean useCinematicCamera() {
@@ -207,7 +197,7 @@ public class FreelookHandler {
     public static float calculateCameraRotation(float currentValue, double delta, boolean invert, boolean lock) {
         delta = (delta * 0.15F * (FreelookConfig.sensitivity / 100.0F) * (invert ? -1 : 1));
         float rotation = currentValue + (float) delta;
-        return lock ? Mth.clamp(rotation, -90.0F, 90.0F) : rotation;
+        return lock ? Math.clamp(rotation, -90.0F, 90.0F) : rotation;
     }
 
 }

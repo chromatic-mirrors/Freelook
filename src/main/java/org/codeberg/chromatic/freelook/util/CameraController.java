@@ -14,11 +14,6 @@ public class CameraController {
         //return Minecraft.getInstance().options.perspective;
     }
 
-    public static void set(int type) {
-        if (get() != type) restore(type);
-        activePerspective = type;
-    }
-
     public static void restore(int type) {
         activePerspective = type;
         //? if >1.8.9 {
