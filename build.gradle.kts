@@ -75,6 +75,32 @@ loom {
     }
 }
 
+if (!ornithe && sc.current.parsed >= "26.1" && sc.current.isActive) {
+    val main = sourceSets.main.get()
+    val optOut = sourceSets.create("optOut") {
+        java.srcDir(rootProject.file("example/opt-out/src/main/java"))
+        resources.srcDir(rootProject.file("example/opt-out/src/main/resources"))
+        compileClasspath += main.compileClasspath
+        runtimeClasspath += main.runtimeClasspath
+    }
+    val serverDir = rootProject.file("run/opt-out-server")
+
+    loom.runs.register("optOutServer") {
+        server()
+        source(optOut)
+        runDirectory = serverDir
+    }
+
+    tasks.named("runOptOutServer") {
+        group = "fabric"
+        doFirst {
+            serverDir.mkdirs()
+            serverDir.resolve("eula.txt").writeText("eula=true\n")
+            serverDir.resolve("server.properties").takeUnless { it.exists() }?.writeText("online-mode=false\n")
+        }
+    }
+}
+
 java {
     withSourcesJar()
     targetCompatibility = requiredJava

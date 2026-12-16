@@ -1,0 +1,17 @@
+{
+    "schemaVersion": 1,
+    "id": "freelook-opt-out-example",
+    "version": "1.0.0",
+    "name": "Freelook Opt-Out Example",
+    "license": "AGPL-3.0-only",
+    "environment": "server",
+    "entrypoints": {
+        "main": [
+            "org.codeberg.chromatic.freelook.example.Example"
+        ]
+    },
+    "depends": {
+        "fabricloader": "*",
+        "fabric-api": "*"
+    }
+}

@@ -17,6 +17,8 @@ Some servers may consider freelook a competitive advantage. As of 2.0.0, Freeloo
 2. If the server wants to disable freelook, it responds with a `freelook:disable` packet.
 3. Then the player cannot use freelook for that session.
 
+A working copy of the example below lives in [`example/opt-out`](example/opt-out). Run `./gradlew runOptOutServer` to start an offline-mode test server with it installed, then join `localhost` from `./gradlew runClient`.
+
 <details>
 <summary>Click to expand code example</summary>
 
